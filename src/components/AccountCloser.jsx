@@ -93,94 +93,112 @@ const AccountCloser = ({ wallets, onClose }) => {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-      <div className="bg-gray-900 rounded-lg max-w-4xl w-full max-h-[80vh] overflow-hidden border border-gray-800">
-        <div className="p-6 border-b border-gray-800 flex items-center justify-between">
-          <h2 className="text-xl font-semibold flex items-center gap-2">
-            <Zap className="w-5 h-5 text-orange-400" />
+    <div className="fixed inset-0 modal-overlay flex items-center justify-center p-6 z-50">
+      <div className="card-elevated max-w-4xl w-full max-h-[90vh] overflow-hidden">
+        {/* Header */}
+        <div className="p-6 border-b border-secondary flex items-center justify-between">
+          <h2 className="text-2xl font-semibold flex items-center gap-3">
+            <Zap className="w-6 h-6 text-warning" />
             Close Vacant Accounts
           </h2>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-200">
+          <button
+            onClick={onClose}
+            className="text-muted hover:text-primary transition-colors p-2 rounded-xl hover:bg-surface"
+          >
             <X className="w-5 h-5" />
           </button>
         </div>
 
+        {/* Content */}
         <div className="p-6 overflow-y-auto max-h-[60vh]">
+          {/* Simulation Results */}
           {simulationData && !results && (
-            <div className="mb-6 p-4 bg-gray-800 rounded-lg">
-              <h3 className="text-sm font-medium mb-3">Simulation Results</h3>
-              <div className="grid grid-cols-3 gap-4 text-sm">
-                <div>
-                  <span className="text-gray-400">Total Accounts:</span>
-                  <div className="text-xl font-bold">{simulationData.totalAccounts}</div>
-                </div>
-                <div>
-                  <span className="text-gray-400">Reclaimable SOL:</span>
-                  <div className="text-xl font-bold text-green-400">
-                    {simulationData.totalReclaimable.toFixed(6)} SOL
+            <div className="mb-6 card-elevated p-6">
+              <h3 className="text-lg font-semibold mb-4 text-primary">Simulation Results</h3>
+              <div className="grid grid-cols-3 gap-6">
+                <div className="text-center">
+                  <div className="text-sm text-secondary mb-1">Total Accounts</div>
+                  <div className="text-3xl font-bold text-primary">
+                    {simulationData.totalAccounts}
                   </div>
                 </div>
-                <div>
-                  <span className="text-gray-400">Est. Fees:</span>
-                  <div className="text-xl font-bold text-orange-400">
-                    {simulationData.estimatedFees.toFixed(6)} SOL
+                <div className="text-center">
+                  <div className="text-sm text-secondary mb-1">Reclaimable SOL</div>
+                  <div className="text-3xl font-bold text-success glow-green">
+                    {simulationData.totalReclaimable.toFixed(6)}
+                  </div>
+                </div>
+                <div className="text-center">
+                  <div className="text-sm text-secondary mb-1">Est. Fees</div>
+                  <div className="text-3xl font-bold text-warning">
+                    {simulationData.estimatedFees.toFixed(6)}
                   </div>
                 </div>
               </div>
-              <div className="mt-3 text-xs text-gray-500">
-                Net gain: ~
-                {(simulationData.totalReclaimable - simulationData.estimatedFees).toFixed(6)} SOL
+              <div className="mt-4 text-center p-3 bg-surface rounded-xl border border-primary">
+                <span className="text-sm text-secondary">Net gain: </span>
+                <span className="text-lg font-bold text-success">
+                  ~{(simulationData.totalReclaimable - simulationData.estimatedFees).toFixed(6)} SOL
+                </span>
               </div>
             </div>
           )}
 
+          {/* Results */}
           {results && (
-            <div className="mb-6 p-4 bg-gray-800 rounded-lg">
-              <h3 className="text-sm font-medium mb-3">Results</h3>
-              <div className="space-y-2">
+            <div className="mb-6 card-elevated p-6">
+              <h3 className="text-lg font-semibold mb-4 text-primary">Results</h3>
+              <div className="space-y-4">
                 {results.successful.length > 0 && (
-                  <div className="flex items-center gap-2 text-green-400">
-                    <CheckCircle className="w-4 h-4" />
-                    <span>{results.successful.length} accounts closed successfully</span>
+                  <div className="flex items-center gap-3 p-4 bg-surface rounded-xl border border-success">
+                    <CheckCircle className="w-5 h-5 text-success" />
+                    <span className="text-success font-medium">
+                      {results.successful.length} accounts closed successfully
+                    </span>
                   </div>
                 )}
                 {results.failed.length > 0 && (
-                  <div className="flex items-center gap-2 text-red-400">
-                    <XCircle className="w-4 h-4" />
-                    <span>{results.failed.length} accounts failed</span>
+                  <div className="flex items-center gap-3 p-4 bg-surface rounded-xl border border-error">
+                    <XCircle className="w-5 h-5 text-error" />
+                    <span className="text-error font-medium">
+                      {results.failed.length} accounts failed
+                    </span>
                   </div>
                 )}
                 {results.totalReclaimed > 0 && (
-                  <div className="text-green-400 font-bold">
-                    Total reclaimed: {(results.totalReclaimed / 1e9).toFixed(6)} SOL
+                  <div className="text-center p-4 bg-surface rounded-xl border border-success glow-green">
+                    <div className="text-sm text-secondary mb-1">Total Reclaimed</div>
+                    <div className="text-2xl font-bold text-success">
+                      {(results.totalReclaimed / 1e9).toFixed(6)} SOL
+                    </div>
                   </div>
                 )}
               </div>
             </div>
           )}
 
+          {/* Account Selection */}
           {!results && selectedAccounts.length > 0 && (
-            <div className="space-y-2">
-              <h3 className="text-sm font-medium mb-2">Select accounts to close:</h3>
-              <div className="space-y-1 max-h-64 overflow-y-auto bg-gray-800 rounded p-2">
+            <div className="space-y-4">
+              <h3 className="text-lg font-semibold text-primary">Select accounts to close:</h3>
+              <div className="space-y-2 max-h-64 overflow-y-auto bg-surface rounded-xl p-4 border border-primary">
                 {selectedAccounts.map((account, index) => (
                   <label
                     key={`${account.walletAddress}-${account.pubkey}`}
-                    className="flex items-center gap-2 p-2 hover:bg-gray-700 rounded cursor-pointer"
+                    className="flex items-center gap-3 p-3 hover:bg-elevated rounded-xl cursor-pointer transition-colors border border-transparent hover:border-primary"
                   >
                     <input
                       type="checkbox"
                       checked={true}
                       onChange={() => toggleAccountSelection(account)}
-                      className="rounded border-gray-600 bg-gray-700 focus:ring-blue-500"
                     />
-                    <span className="text-xs font-mono">
-                      {account.pubkey.toString().slice(0, 8)}...
+                    <span className="text-sm font-mono text-secondary">
+                      {account.pubkey.toString().slice(0, 12)}...
                     </span>
-                    <span className="text-xs text-gray-400">
+                    <span className="text-xs text-muted">
                       from {account.walletAddress.slice(0, 8)}...
                     </span>
-                    <span className="text-xs text-green-400 ml-auto">
+                    <span className="text-sm font-semibold text-success ml-auto">
                       {(account.lamports / 1e9).toFixed(6)} SOL
                     </span>
                   </label>
@@ -189,24 +207,27 @@ const AccountCloser = ({ wallets, onClose }) => {
             </div>
           )}
 
+          {/* No accounts */}
           {selectedAccounts.length === 0 && (
-            <div className="text-center text-gray-400 py-8">
-              No vacant accounts found in selected wallets
+            <div className="text-center py-12">
+              <div className="text-6xl mb-4">🔍</div>
+              <div className="text-xl text-secondary mb-2">No vacant accounts found</div>
+              <div className="text-sm text-muted">
+                Selected wallets don't have any vacant token accounts to close
+              </div>
             </div>
           )}
         </div>
 
-        <div className="p-6 border-t border-gray-800 flex items-center justify-between">
-          <div className="flex items-center gap-2 text-sm text-yellow-400">
-            <AlertTriangle className="w-4 h-4" />
-            <span>This action cannot be undone</span>
+        {/* Footer */}
+        <div className="p-6 border-t border-secondary flex items-center justify-between">
+          <div className="flex items-center gap-3 text-warning">
+            <AlertTriangle className="w-5 h-5" />
+            <span className="text-sm font-medium">This action cannot be undone</span>
           </div>
 
-          <div className="flex gap-4">
-            <button
-              onClick={onClose}
-              className="px-4 py-2 bg-gray-800 hover:bg-gray-700 rounded-md transition-colors"
-            >
+          <div className="flex gap-3">
+            <button onClick={onClose} className="btn btn-secondary px-6">
               Cancel
             </button>
 
@@ -214,7 +235,7 @@ const AccountCloser = ({ wallets, onClose }) => {
               <button
                 onClick={handleClose}
                 disabled={isProcessing || selectedAccounts.length === 0}
-                className="px-4 py-2 bg-orange-600 hover:bg-orange-700 disabled:bg-gray-700 disabled:cursor-not-allowed rounded-md transition-colors flex items-center gap-2"
+                className="btn btn-warning px-6 glow"
               >
                 {isProcessing ? (
                   <>
@@ -231,10 +252,7 @@ const AccountCloser = ({ wallets, onClose }) => {
             )}
 
             {results && (
-              <button
-                onClick={onClose}
-                className="px-4 py-2 bg-green-600 hover:bg-green-700 rounded-md transition-colors"
-              >
+              <button onClick={onClose} className="btn btn-success px-6">
                 Done
               </button>
             )}

@@ -92,37 +92,41 @@ const WalletAnalyzer = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-950 text-gray-100">
-      <div className="container mx-auto px-4 py-8 max-w-7xl">
+    <div className="min-h-screen bg-primary">
+      <div className="container mx-auto px-6 py-8 max-w-7xl">
+        {/* Header */}
         <header className="mb-8 text-center">
-          <h1 className="text-4xl font-bold mb-2 bg-gradient-to-r from-purple-400 to-blue-400 bg-clip-text text-transparent">
-            Solana Wallet Analyzer
-          </h1>
-          <p className="text-gray-400">Analyze and manage all wallets from your seed phrases</p>
+          <h1 className="text-5xl font-bold mb-4 text-gradient">Solana Wallet Analyzer</h1>
+          <p className="text-lg text-secondary">
+            Analyze and manage all wallets from your seed phrases
+          </p>
         </header>
 
+        {/* RPC Settings Modal */}
         {showSettings && (
-          <div className="mb-8 p-6 bg-gray-900 rounded-lg border border-gray-800">
-            <h3 className="text-xl font-semibold mb-4 flex items-center gap-2">
-              <Settings className="w-5 h-5" />
+          <div className="mb-8 card p-6">
+            <h3 className="text-xl font-semibold mb-4 flex items-center gap-3">
+              <Settings className="w-6 h-6 text-gradient" />
               RPC Endpoints Configuration
             </h3>
-            <div className="text-sm text-yellow-400 mb-4 flex items-center gap-2">
-              <AlertCircle className="w-4 h-4" />
-              Add at least 3 accounts per provider for optimal performance (9 total recommended)
+            <div className="text-sm text-warning mb-6 flex items-center gap-2 p-4 bg-surface rounded-xl border border-warning">
+              <AlertCircle className="w-5 h-5 flex-shrink-0" />
+              <span>
+                Add at least 3 accounts per provider for optimal performance (9 total recommended)
+              </span>
             </div>
 
-            <div className="space-y-4">
+            <div className="space-y-6">
               {['helius', 'quicknode', 'alchemy'].map((provider) => (
-                <div key={provider} className="space-y-2">
-                  <label className="block text-sm font-medium capitalize">
+                <div key={provider} className="space-y-3">
+                  <label className="block text-base font-medium text-primary capitalize">
                     {provider} API Keys
                   </label>
-                  <div className="flex gap-2">
+                  <div className="flex gap-3">
                     <input
                       type="text"
                       placeholder={provider === 'quicknode' ? 'Full endpoint URL' : 'API Key'}
-                      className="flex-1 px-3 py-2 bg-gray-800 border border-gray-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="input flex-1"
                       onKeyPress={(e) => {
                         if (e.key === 'Enter') {
                           handleAddEndpoint(provider, e.target.value, e.target.value);
@@ -136,49 +140,46 @@ const WalletAnalyzer = () => {
                         handleAddEndpoint(provider, input.value, input.value);
                         input.value = '';
                       }}
-                      className="px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-md transition-colors"
+                      className="btn btn-primary px-6"
                     >
                       Add
                     </button>
                   </div>
-                  <div className="text-xs text-gray-500">
-                    Current: {rpcManager.getEndpointStats()[provider]} endpoints
+                  <div className="text-sm text-muted">
+                    Current:{' '}
+                    <span className="text-success font-medium">
+                      {rpcManager.getEndpointStats()[provider]} endpoints
+                    </span>
                   </div>
                 </div>
               ))}
             </div>
 
-            <button
-              onClick={() => setShowSettings(false)}
-              className="mt-4 px-4 py-2 bg-green-600 hover:bg-green-700 rounded-md transition-colors"
-            >
+            <button onClick={() => setShowSettings(false)} className="mt-6 btn btn-success px-8">
               Close Settings
             </button>
           </div>
         )}
 
+        {/* Seed Phrase Input */}
         <SeedPhraseInput onScan={handleScan} disabled={isScanning} />
 
+        {/* Scanning Progress */}
         {isScanning && (
-          <div className="mb-8 p-4 bg-gray-900 rounded-lg">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-sm">Scanning wallets...</span>
-              <span className="text-sm">{scanProgress}%</span>
+          <div className="mb-8 card p-6">
+            <div className="flex items-center justify-between mb-4">
+              <span className="text-base font-medium text-primary">Scanning wallets...</span>
+              <span className="text-base font-semibold text-gradient">{scanProgress}%</span>
             </div>
-            <div className="w-full bg-gray-800 rounded-full h-2">
-              <div
-                className="bg-gradient-to-r from-blue-500 to-purple-500 h-2 rounded-full transition-all duration-300"
-                style={{ width: `${scanProgress}%` }}
-              />
+            <div className="progress">
+              <div className="progress-bar" style={{ width: `${scanProgress}%` }} />
             </div>
           </div>
         )}
 
-        <div className="mb-6 flex gap-4 flex-wrap">
-          <button
-            onClick={() => setShowSettings(!showSettings)}
-            className="px-4 py-2 bg-gray-800 hover:bg-gray-700 rounded-md transition-colors flex items-center gap-2"
-          >
+        {/* Action Buttons */}
+        <div className="mb-8 flex gap-4 flex-wrap">
+          <button onClick={() => setShowSettings(!showSettings)} className="btn btn-secondary">
             <Settings className="w-4 h-4" />
             RPC Settings
           </button>
@@ -186,7 +187,7 @@ const WalletAnalyzer = () => {
           <button
             onClick={handleRescan}
             disabled={isScanning || wallets.length === 0}
-            className="px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-700 disabled:cursor-not-allowed rounded-md transition-colors flex items-center gap-2"
+            className="btn btn-secondary"
           >
             <RefreshCw className="w-4 h-4" />
             Force Rescan
@@ -195,7 +196,7 @@ const WalletAnalyzer = () => {
           <button
             onClick={handleExport}
             disabled={wallets.length === 0}
-            className="px-4 py-2 bg-green-600 hover:bg-green-700 disabled:bg-gray-700 disabled:cursor-not-allowed rounded-md transition-colors flex items-center gap-2"
+            className="btn btn-success"
           >
             <Download className="w-4 h-4" />
             Export CSV
@@ -204,13 +205,14 @@ const WalletAnalyzer = () => {
           <button
             onClick={() => setShowAccountCloser(true)}
             disabled={selectedWallets.length === 0}
-            className="px-4 py-2 bg-orange-600 hover:bg-orange-700 disabled:bg-gray-700 disabled:cursor-not-allowed rounded-md transition-colors flex items-center gap-2"
+            className="btn btn-warning"
           >
             <Zap className="w-4 h-4" />
             Close Vacant Accounts ({selectedWallets.length})
           </button>
         </div>
 
+        {/* Wallet Table */}
         <WalletTable
           wallets={wallets}
           onUpdateWallet={handleUpdateWallet}
@@ -218,6 +220,7 @@ const WalletAnalyzer = () => {
           onSelectionChange={setSelectedWallets}
         />
 
+        {/* Account Closer Modal */}
         {showAccountCloser && (
           <AccountCloser
             wallets={wallets.filter((w) => selectedWallets.includes(w.address))}

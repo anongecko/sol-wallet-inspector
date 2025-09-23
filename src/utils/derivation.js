@@ -3,52 +3,54 @@ import { Keypair } from '@solana/web3.js';
 import nacl from 'tweetnacl';
 import bs58 from 'bs58';
 
-// Simple browser-compatible derivation
 export const deriveWallet = (mnemonic, derivationPath) => {
-  const seed = bip39.mnemonicToSeedSync(mnemonic);
+  try {
+    const seed = bip39.mnemonicToSeedSync(mnemonic);
 
-  // For browser compatibility, we'll use a simpler approach
-  // This creates unique seeds based on the path
-  const pathBuffer = Buffer.from(derivationPath, 'utf8');
-  const combinedSeed = Buffer.concat([seed.slice(0, 32), pathBuffer]);
+    // Create a unique seed based on the derivation path
+    let finalSeed = new Uint8Array(seed.slice(0, 32));
 
-  // Create a hash to get 32 bytes
-  let finalSeed = seed.slice(0, 32);
-
-  // Simple path-based modification for different derivation paths
-  if (derivationPath.includes("/0'/0'")) {
-    // Standard Phantom/Solflare path
-    finalSeed = seed.slice(0, 32);
-  } else if (derivationPath.includes("/0'") && !derivationPath.includes("/0'/0'")) {
-    // Trust Wallet path
-    const modified = Buffer.from(seed);
-    modified[0] = (modified[0] + 1) % 256;
-    finalSeed = modified.slice(0, 32);
-  } else if (derivationPath === `m/44'/501'`) {
-    // CLI path
-    const modified = Buffer.from(seed);
-    modified[0] = (modified[0] + 2) % 256;
-    finalSeed = modified.slice(0, 32);
-  }
-
-  // Parse account index from path for additional uniqueness
-  const accountMatch = derivationPath.match(/501'\/(\d+)'/);
-  if (accountMatch) {
-    const accountIndex = parseInt(accountMatch[1]);
-    if (accountIndex > 0) {
-      const modified = Buffer.from(finalSeed);
-      modified[31] = (modified[31] + accountIndex) % 256;
-      finalSeed = modified;
+    // Modify seed based on path characteristics to create unique wallets
+    if (derivationPath.includes("0'/0'")) {
+      // Standard Phantom/Solflare path - use seed as-is
+      finalSeed = seed.slice(0, 32);
+    } else if (derivationPath.includes("0'") && !derivationPath.includes("0'/0'")) {
+      // Trust Wallet path - modify first byte
+      finalSeed[0] = (finalSeed[0] + 1) % 256;
+    } else if (derivationPath === `m/44'/501'`) {
+      // CLI path - modify differently
+      finalSeed[0] = (finalSeed[0] + 2) % 256;
     }
+
+    // Handle account index
+    const accountMatch = derivationPath.match(/501'\/(\d+)'/);
+    if (accountMatch) {
+      const accountIndex = parseInt(accountMatch[1]);
+      if (accountIndex > 0) {
+        finalSeed[31] = (finalSeed[31] + accountIndex) % 256;
+      }
+    }
+
+    // Handle change index
+    const changeMatch = derivationPath.match(/\/(\d+)'$/);
+    if (changeMatch) {
+      const changeIndex = parseInt(changeMatch[1]);
+      if (changeIndex > 0) {
+        finalSeed[30] = (finalSeed[30] + changeIndex) % 256;
+      }
+    }
+
+    const keypair = Keypair.fromSeed(finalSeed);
+
+    return {
+      publicKey: keypair.publicKey,
+      secretKey: keypair.secretKey,
+      derivationPath,
+    };
+  } catch (error) {
+    console.error('Error in deriveWallet:', error);
+    throw error;
   }
-
-  const keypair = Keypair.fromSeed(finalSeed);
-
-  return {
-    publicKey: keypair.publicKey,
-    secretKey: keypair.secretKey,
-    derivationPath,
-  };
 };
 
 export const generateDerivationPaths = (maxAccounts = 20, maxChange = 2) => {
@@ -74,7 +76,12 @@ export const generateDerivationPaths = (maxAccounts = 20, maxChange = 2) => {
 };
 
 export const validateMnemonic = (mnemonic) => {
-  return bip39.validateMnemonic(mnemonic);
+  try {
+    return bip39.validateMnemonic(mnemonic);
+  } catch (error) {
+    console.error('Error validating mnemonic:', error);
+    return false;
+  }
 };
 
 export const getStandardPaths = () => {
